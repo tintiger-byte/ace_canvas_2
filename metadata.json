@@ -1,0 +1,5 @@
+{
+  "name": "ACE CANVAS",
+  "description": "AI-powered art appreciation and creative description game for teachers and students. Students describe artwork, get AI feedback, and vote to generate AI images.",
+  "requestFramePermissions": ["microphone"]
+}

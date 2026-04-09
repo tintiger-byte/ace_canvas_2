@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isGameTeacher(gameId) {
+      return isAuthenticated() && get(/databases/$(database)/documents/games/$(gameId)).data.teacherId == request.auth.uid;
+    }
+
+    function isValidGame(data) {
+      return data.teacherId is string && 
+             data.joinCode is string && data.joinCode.size() == 6 &&
+             data.status in ['lobby', 'active', 'finished'] &&
+             data.currentRound is number &&
+             data.totalRounds is number;
+    }
+
+    function isValidPlayer(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 50 &&
+             data.score is number &&
+             data.isTeacher is bool;
+    }
+
+    function isValidDescription(data) {
+      return data.text is string && data.text.size() > 0 && data.text.size() < 2000 &&
+             data.playerName is string &&
+             data.votes is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /teachers/{teacherId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(teacherId);
+    }
+
+    match /hallOfFame/{workId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isGameTeacher(gameId);
+
+      match /players/{playerId} {
+        allow read: if true;
+        allow create: if true; // Allow students to join without full auth initially
+        allow update: if true;
+      }
+
+      match /rounds/{roundNumber} {
+        allow read: if true;
+        allow write: if isGameTeacher(gameId);
+
+        match /descriptions/{descriptionId} {
+          allow read: if true;
+          allow create: if true;
+          allow update: if true;
+        }
+      }
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

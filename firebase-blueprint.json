@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile information.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Represents a game session created by a teacher.",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string", "description": "UID of the teacher who created the game." },
+        "joinCode": { "type": "string", "description": "6-character code for students to join." },
+        "status": { "type": "string", "enum": ["lobby", "active", "finished"], "description": "Current status of the game." },
+        "currentRound": { "type": "number", "description": "The current round number." },
+        "totalRounds": { "type": "number", "description": "Total number of rounds planned." },
+        "artworkUrl": { "type": "string", "description": "URL of the current artwork." },
+        "artworkTitle": { "type": "string" },
+        "artworkArtist": { "type": "string" },
+        "timer": { "type": "number", "description": "Remaining time in seconds for the current phase." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "joinCode", "status", "currentRound", "totalRounds"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "A participant in a game.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "description": "ID of the game the player is in." },
+        "name": { "type": "string", "description": "Display name of the player." },
+        "score": { "type": "number", "description": "Current score of the player." },
+        "isTeacher": { "type": "boolean", "description": "Whether the player is the teacher." }
+      },
+      "required": ["gameId", "name", "score", "isTeacher"]
+    },
+    "Round": {
+      "title": "Round",
+      "description": "A specific round within a game.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "description": "ID of the game." },
+        "roundNumber": { "type": "number", "description": "The round number." },
+        "artworkUrl": { "type": "string", "description": "Artwork for this round." },
+        "status": { "type": "string", "enum": ["describing", "voting", "results"], "description": "Status of the round." },
+        "winningDescriptionId": { "type": "string", "description": "ID of the winning description." }
+      },
+      "required": ["gameId", "roundNumber", "artworkUrl", "status"]
+    },
+    "Description": {
+      "title": "Description",
+      "description": "A student's description of the artwork.",
+      "type": "object",
+      "properties": {
+        "roundId": { "type": "string", "description": "ID of the round." },
+        "gameId": { "type": "string", "description": "ID of the game." },
+        "playerId": { "type": "string", "description": "UID of the student." },
+        "playerName": { "type": "string", "description": "Name of the student." },
+        "text": { "type": "string", "description": "The description text." },
+        "aiFeedback": { "type": "string", "description": "AI-generated feedback on the description." },
+        "generatedImageUrl": { "type": "string", "description": "URL of the AI-generated image." },
+        "votes": { "type": "number", "description": "Number of votes received." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundId", "gameId", "playerId", "playerName", "text", "votes"]
+    },
+    "HallOfFame": {
+      "title": "HallOfFame",
+      "description": "Excellent works selected for the Hall of Fame.",
+      "type": "object",
+      "properties": {
+        "artworkUrl": { "type": "string" },
+        "generatedImageUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "playerName": { "type": "string" },
+        "votes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["artworkUrl", "generatedImageUrl", "description", "playerName"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": { "schema": "Teacher", "description": "Teacher profiles." },
+    "/games/{gameId}": { "schema": "Game", "description": "Game sessions." },
+    "/games/{gameId}/players/{playerId}": { "schema": "Player", "description": "Players in a game." },
+    "/games/{gameId}/rounds/{roundNumber}": { "schema": "Round", "description": "Rounds in a game." },
+    "/games/{gameId}/rounds/{roundNumber}/descriptions/{descriptionId}": { "schema": "Description", "description": "Descriptions submitted in a round." },
+    "/hallOfFame/{workId}": { "schema": "HallOfFame", "description": "Hall of Fame entries." }
+  }
+}
